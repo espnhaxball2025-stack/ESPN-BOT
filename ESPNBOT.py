@@ -1,8 +1,10 @@
 import discord
 import os
-
 from aiohttp import web
+from discord.ext import commands
+from discord import app_commands
 
+# --- SERVIDOR WEB PARA MANTENER 24/7 EN RENDER ---
 async def handle(request):
     return web.Response(text="Bot online 24/7!")
 
@@ -16,9 +18,7 @@ async def start_web_server():
     site = web.TCPSite(runner, '0.0.0.0', port)
     await site.start()
 
-from discord.ext import commands
-from discord import app_commands
-
+# --- CLASE PRINCIPAL DEL BOT ---
 class HaxballBot(commands.Bot):
     def __init__(self):
         intents = discord.Intents.default()
@@ -26,9 +26,10 @@ class HaxballBot(commands.Bot):
         super().__init__(command_prefix="!", intents=intents)
 
     async def setup_hook(self):
-    self.loop.create_task(start_web_server())
-    await self.tree.sync()
-    print(f"Bot conectado con éxito como: {self.user}")
+        # AHORA SÍ TIENE INDENTACIÓN (4 ESPACIOS)
+        self.loop.create_task(start_web_server())
+        await self.tree.sync()
+        print(f"Bot conectado con éxito como: {self.user}")
 
 bot = HaxballBot()
 
@@ -51,12 +52,10 @@ class FicharModal(discord.ui.Modal, title="Mercado de Pases - Solicitud de Ficha
     )
 
     async def on_submit(self, interaction: discord.Interaction):
-        # AVISAR A DISCORD QUE ESTAMOS PROCESANDO (Evita error de tiempo)
         await interaction.response.defer(ephemeral=True)
 
         CANAL_STAFF_ID = 1537257853910388818 
         
-        # Buscar el canal asegurado
         canal_staff = interaction.client.get_channel(CANAL_STAFF_ID)
         if not canal_staff:
             try:
@@ -90,7 +89,6 @@ class StaffReviewView(discord.ui.View):
 
     @discord.ui.button(label="Aceptar", style=discord.ButtonStyle.green, custom_id="aceptar_fichaje")
     async def aceptar(self, interaction: discord.Interaction, button: discord.ui.Button):
-        # Frenar el timeout de Discord al hacer click
         await interaction.response.defer()
 
         CANAL_PUBLICO_ID = 1452673332724891823 
@@ -102,7 +100,6 @@ class StaffReviewView(discord.ui.View):
             except Exception:
                 canal_publico = None
 
-        # Imagen para la gráfica de traspaso
         file = discord.File("imageherewego.jpg", filename="herewegoespn.jpg")
 
         embed = discord.Embed(
@@ -204,7 +201,7 @@ async def anuncio(interaction: discord.Interaction, mensaje: str):
     else:
         await interaction.response.send_message("Error: No se encontró el canal de anuncios especificado.", ephemeral=True)
 
-# El bot va a leer el TOKEN desde las variables de entorno del servidor
+# TOKEN
 TOKEN = os.getenv("DISCORD_TOKEN")
 bot.run(TOKEN)
 
